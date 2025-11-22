@@ -4,6 +4,8 @@ const messageModel = mongoose.Schema(
   {
     sender: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     content: { type: String, trim: true },
+    image: { type: String, default: "" },
+    audio: { type: String, default: "" },
     chat: { type: mongoose.Schema.Types.ObjectId, ref: "Chat" },
     isEdited: {
       type: Boolean,

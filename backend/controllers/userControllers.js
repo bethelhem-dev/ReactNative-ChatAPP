@@ -82,4 +82,72 @@ const allUsers = asyncHandler(async (req, res) => {
   res.send(users);
 });
 
-module.exports = { registerUser, authUser, allUsers };
+// ================== UPDATE USERNAME ==================
+const updateUsername = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { name } = req.body;
+
+  console.log("updateUsername called for id:", id, "body:", req.body);
+
+  if (!name || !name.trim()) {
+    res.status(400);
+    throw new Error("Name is required");
+  }
+
+  const user = await User.findById(id);
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+
+  // Optional: only allow the logged-in user to change their own name
+  if (req.user && req.user._id.toString() !== id.toString()) {
+    res.status(403);
+    throw new Error("Not allowed to update this user");
+  }
+
+  user.name = name.trim();
+  const updated = await user.save();
+
+  // remove sensitive fields before sending
+  const safeUser = updated.toObject();
+  delete safeUser.password;
+
+  res.json(safeUser);
+});
+
+// ================== UPDATE PROFILE PICTURE ==================
+const updateProfilePic = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  if (!req.file) {
+    res.status(400);
+    throw new Error("No file uploaded");
+  }
+
+  const user = await User.findById(id);
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+
+  // Optional: only allow the logged-in user to update their own profile pic
+  if (req.user && req.user._id.toString() !== id.toString()) {
+    res.status(403);
+    throw new Error("Not allowed to update this user");
+  }
+
+  // Save the file path
+  user.pic = `/uploads/${req.file.filename}`;
+  const updated = await user.save();
+
+  // remove sensitive fields before sending
+  const safeUser = updated.toObject();
+  delete safeUser.password;
+
+  res.json(safeUser);
+});
+
+
+
+module.exports = { registerUser, authUser, allUsers, updateUsername, updateProfilePic };

@@ -4,9 +4,9 @@ const User = require("../models/userModel");
 const Chat = require("../models/chatModel");
 
 const sendMessage = asyncHandler(async (req, res) => {
-  const { content, chatId, replyTo } = req.body;
+  const { content, chatId, replyTo, image, audio } = req.body;
 
-  if (!content || !chatId) {
+  if ((!content && !image && !audio) || !chatId) {
     console.log("Invalid data passed into request");
     return res.sendStatus(400);
   }
@@ -14,6 +14,8 @@ const sendMessage = asyncHandler(async (req, res) => {
   const newMessage = {
     sender: req.user._id,
     content: content,
+    image: image,
+    audio: audio,
     chat: chatId,
     replyTo: replyTo || null,
   };

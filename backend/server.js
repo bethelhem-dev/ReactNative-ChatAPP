@@ -10,6 +10,8 @@ const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 const uploadRoutes = require("./routes/uploadRoutes");
 const Chat = require("./models/chatModel");
 const Message = require("./models/messageModel");
+const path = require("path");
+
 let mediasoup = null;
 try {
   mediasoup = require("mediasoup");
@@ -19,10 +21,17 @@ try {
 
 dotenv.config();
 
+process.on('uncaughtException', (err) => {
+  console.error('UNCAUGHT EXCEPTION:', err);
+});
+
+process.on('unhandledRejection', (err) => {
+  console.error('UNHANDLED REJECTION:', err);
+});
+
 connectDB();
 const app = express();
 
-// CORS middleware
 app.use(cors({
   origin: "*",
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
@@ -30,6 +39,8 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const PORT = process.env.PORT || 5000;
 
@@ -89,7 +100,6 @@ const io = require("socket.io")(server, {
   },
 });
 
-// Inject io into request object for use in controllers (MUST be before routes)
 app.use((req, res, next) => {
   req.io = io;
   next();
@@ -99,7 +109,6 @@ app.use(`/api/user`, userRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/message", messageRoutes);
 app.use("/api/upload", uploadRoutes);
-app.use("/uploads", express.static("uploads"));
 
 app.use(notFound);
 app.use(errorHandler);
